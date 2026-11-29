@@ -385,6 +385,7 @@ body[data-page="home"] { height: 100svh; overflow: hidden; }
 /* ---------- live panel (Acacia Financial) ---------- */
 .live { --up: #15803d; --dn: #c2410c; display: grid; gap: clamp(10px, 1.2vw, 16px); margin-bottom: clamp(36px, 4.4vw, 68px); }
 .live-head { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.live-cur { margin-left: auto; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
 .live.is-on .live-dot { background: #16a34a; }
 @media (prefers-reduced-motion: no-preference) { .live.is-on .live-dot { animation: live-pulse 2s var(--ease) infinite; } }

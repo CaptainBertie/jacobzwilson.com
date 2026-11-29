@@ -10,8 +10,14 @@
   const NS = "http://www.w3.org/2000/svg";
   const POLL_MS = 1000, CURVE_MS = 60000;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const usd = (v, dp = 2) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
-  const usdShort = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  /* Money shows in AUD by default (the feed is in USD); the AUD/USD toggle flips it. The rate
+     comes from the ECB reference rate via Frankfurter; without it the panel stays in USD. */
+  const FX = { cur: "AUD", rate: null };
+  try { if (localStorage.getItem("acacia-cur") === "USD") FX.cur = "USD"; } catch { /* default */ }
+  const fx = () => (FX.cur === "AUD" && FX.rate ? FX.rate : 1);
+  const sym = () => (fx() === 1 ? "US$" : "A$");
+  const usd = (v, dp = 2) => sym() + (v * fx()).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  const usdShort = (v) => sym() + Math.round(v).toLocaleString("en-US"); // v already in the shown currency
   const tm = (ms, sec) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...(sec ? { second: "2-digit" } : {}) });
   const dt = (ms) => new Date(ms).toLocaleDateString([], { day: "numeric", month: "short" });
   const dtt = (ms) => `${dt(ms)}, ${tm(ms)}`;
@@ -101,7 +107,7 @@
     const base = (window.SITE || {}).acaciaFeed;
     if (!base) { root.remove(); return; }
     root.innerHTML = `
-      <div class="live-head"><span class="live-dot" aria-hidden="true"></span><span class="live-state">Connecting</span></div>
+      <div class="live-head"><span class="live-dot" aria-hidden="true"></span><span class="live-state">Connecting</span><div class="seg live-cur" role="group" aria-label="Currency" hidden><button data-cur="AUD" aria-pressed="true" data-press>AUD</button><button data-cur="USD" aria-pressed="false" data-press>USD</button></div></div>
       <div class="live-stats">
         <div class="stat"><div class="stat-k">Bankroll</div><div class="stat-v" data-v="bank">—</div></div>
         <div class="stat"><div class="stat-k">Windows won</div><div class="stat-v" data-v="win">—</div></div>
@@ -264,9 +270,9 @@
         const tx = mk("text", { x: X0 - 8, y: y(c) + 4, class: "axis axis--chance", "text-anchor": "end" }); tx.textContent = c + "%"; mSvg.append(tx);
       }
       if (K != null) {
-        const step = niceTicks(0, dom.G, 2)[1] || dom.G / 2;
+        const r = fx(), step = niceTicks(0, dom.G * r, 2)[1] || (dom.G * r) / 2;
         for (const k of [-2, -1, 1, 2]) {
-          const v = K + k * step, Y = yb(v); if (Y < padT || Y > H - padB) continue;
+          const v = K + (k * step) / r, Y = yb(v); if (Y < padT || Y > H - padB) continue;
           const tx = mk("text", { x: X1 + 10, y: Y + 4, class: "axis" }); tx.textContent = (k > 0 ? "+" : "−") + usdShort(Math.abs(k * step)); mSvg.append(tx);
         }
         const st = mk("text", { x: X1 + 10, y: mid + 4, class: "axis axis--strike" }); st.textContent = "Strike"; mSvg.append(st);
@@ -406,10 +412,11 @@
         svg.replaceChildren();
         const defs = mk("defs"), gr = mk("linearGradient", { id: "abk", x1: 0, x2: 0, y1: 0, y2: 1 });
         gr.append(mk("stop", { offset: "0", class: "bk-top" }), mk("stop", { offset: "1", class: "bk-bot" })); defs.append(gr); svg.append(defs);
-        for (const v of niceTicks(view.lo, view.hi, 4)) {
-          const Y = y(v); if (Y < padT - 2 || Y > H - padB + 2) continue;
+        const r = fx();
+        for (const sv of niceTicks(view.lo * r, view.hi * r, 4)) {
+          const v = sv / r, Y = y(v); if (Y < padT - 2 || Y > H - padB + 2) continue;
           svg.append(mk("line", { x1: 0, x2: cw, y1: Y, y2: Y, class: "g" }));
-          const tx = mk("text", { x: cw + 10, y: Y + 4, class: "axis" }); tx.textContent = usdShort(v); svg.append(tx);
+          const tx = mk("text", { x: cw + 10, y: Y + 4, class: "axis" }); tx.textContent = usdShort(sv); svg.append(tx);
         }
         const start = at(c, view.t0);
         const pts = thin([[view.t0, start], ...c.filter((p) => p[0] > view.t0)], x, 2).map((p) => [x(p[0]), y(p[1])]);
@@ -443,8 +450,26 @@
         set();
       }));
       new ResizeObserver(() => draw()).observe(plot);
-      return { set };
+      return { set, draw };
     })();
+
+    /* ---------------- currency ---------------- */
+    const curSeg = root.querySelector(".live-cur");
+    function showCur() {
+      curSeg.querySelectorAll("[data-cur]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cur === (fx() === 1 ? "USD" : "AUD"))));
+      if (shown.bank != null) $("bank").textContent = usd(shown.bank);
+      bank.draw();
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    curSeg.querySelectorAll("[data-cur]").forEach((b) => b.addEventListener("click", () => {
+      FX.cur = b.dataset.cur; tick(0.6);
+      try { localStorage.setItem("acacia-cur", FX.cur); } catch { /* not remembered */ }
+      showCur();
+    }));
+    fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=AUD")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { const v = d && d.rates && d.rates.AUD; if (v > 0) { FX.rate = v; curSeg.hidden = false; showCur(); } })
+      .catch(() => { /* no rate: stay in USD, no toggle */ });
 
     /* ---------------- lifecycle: work only while seen ---------------- */
     function running() { return root.isConnected && inView && document.visibilityState === "visible"; }
