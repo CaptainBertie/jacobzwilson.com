@@ -63,9 +63,11 @@
       <video src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ""} muted loop playsinline ${reduce ? "" : "autoplay"} preload="metadata"></video>
       <button class="media-toggle" aria-label="${reduce ? "Play" : "Pause"} video" data-toggle>${reduce ? icon.play : icon.pause}</button></div>`;
   }
+  // bare https:// links in a description become clickable (text is already escaped)
+  const linkify = (t) => t.replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
   function descH(it) {
     if (!it.description || !it.description.length) return "";
-    return `<div class="prose">${it.description.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
+    return `<div class="prose">${it.description.map((p) => `<p>${linkify(esc(p))}</p>`).join("")}</div>`;
   }
   function factsH(it) {
     const rows = [["Role", it.role], ["Tools", it.tools], ["Team", it.team]].filter(([, v]) => v);

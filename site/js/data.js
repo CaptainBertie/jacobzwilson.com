@@ -92,9 +92,10 @@ window.PROJECTS = [
   },
   {
     slug: "drone-guide",
-    title: "Drone Guide",
+    title: "Make To the Skies",
     year: null,
     tags: [],
+    description: ["Full guide: https://droneguide.readthedocs.io/en/latest/index.html"],
     cover: "assets/projects/drone-guide/ai-3.jpg",
     hero: [
       {"src": "assets/projects/drone-guide/ai-2.jpg", "w": 2000, "h": 1332},
