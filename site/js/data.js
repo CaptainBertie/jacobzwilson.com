@@ -231,12 +231,41 @@ window.SKILLS = [
   },
 ];
 
-/* Timeline, oldest first. kind: "move" (uses from/to) | "school" | "uni" | "milestone" */
+/* History: the map journey, oldest first. Each stop is a pin on the map; scrolling draws the
+   path from one stop to the next and pops up its card.
+     when, title, place, note   text on the card ("TBC" or empty -> left out)
+     lat, lon                   where the pin goes
+     span                       how much map to show on arrival, in degrees of longitude
+     photos[]                   { src, w, h } shown on the card (first one large)
+     project                    slug: adds a "See project" link
+     label                      optional pin label (default: first part of place)
+   DRAFT (Dec 2026): stops below come from the project dates. Home, school years, the move
+   to Sydney and the UNSW -> UTS switch still need Jacob's real places and dates. */
 window.HISTORY = [
-  { when: "TBC", kind: "move",      from: "?", to: "?",       note: "" },
-  { when: "TBC", kind: "school",    title: "High school",     place: "", note: "" },
-  { when: "TBC", kind: "move",      from: "?", to: "?",       note: "" },
-  { when: "TBC", kind: "milestone", title: "Graduation",      place: "", note: "" },
-  { when: "TBC", kind: "uni",       title: "UNSW",            place: "Sydney", note: "" },
-  { when: "TBC", kind: "uni",       title: "UTS",             place: "Sydney", note: "" },
+  { when: "TBC", title: "San Francisco", place: "San Francisco, California", lat: 37.77, lon: -122.45, span: 9,
+    note: "" },
+  { when: "Apr 2022", title: "FIRST Worlds", place: "Houston, Texas", lat: 29.75, lon: -95.36, span: 16,
+    note: "Rapid React with Team 8840. The season ended at the world championship.",
+    photos: [{"src": "assets/projects/frc-2022/curated/still-award.jpg", "w": 1600, "h": 1000}],
+    project: "frc-2022" },
+  { when: "Apr 2023", title: "Silicon Valley Regional", place: "San Jose, California", lat: 37.33, lon: -121.89, span: 6,
+    note: "Charged Up with Team 8840: a swerve drive base and a scoring arm.",
+    photos: [{"src": "assets/projects/frc-2023/curated/team-shirts.jpg", "w": 1600, "h": 1200}],
+    project: "frc-2023" },
+  { when: "Apr 2024", title: "FIRST Worlds", place: "Houston, Texas", lat: 29.75, lon: -95.36, span: 16,
+    note: "Crescendo with Team 8840, and a second trip to the world championship.",
+    photos: [{"src": "assets/projects/frc-2024/curated/houston-arena.jpg", "w": 1600, "h": 1200}],
+    project: "frc-2024" },
+  { when: "Jan–May 2024", title: "Senior capstone", place: "San Francisco", lat: 37.77, lon: -122.45, span: 6,
+    note: "Make To the Skies: a drone build and a full guide to making one.",
+    photos: [{"src": "assets/projects/drone-guide/ai-2.jpg", "w": 2000, "h": 1332}],
+    project: "drone-guide" },
+  { when: "TBC", title: "Move to Sydney", place: "Sydney, Australia", lat: -33.87, lon: 151.21, span: 40,
+    note: "" },
+  { when: "Feb 2025", title: "UNSW", place: "Kensington, Sydney", lat: -33.917, lon: 151.231, span: 3.5,
+    note: "First term: the water pump project.",
+    photos: [{"src": "assets/projects/unsw-water-pump/cover.jpg", "w": 1800, "h": 1012}],
+    project: "unsw-water-pump" },
+  { when: "Now", title: "UTS", place: "Ultimo, Sydney", lat: -33.884, lon: 151.2, span: 3.5,
+    note: "Studying engineering." },
 ];
