@@ -11,6 +11,8 @@
      gallery[]             photos { src, w, h, caption? } and clips { video, poster, w, h, caption? }
      related[]             (skills) project slugs to link to
      featured              (projects) a double-width tile on the overview
+     start, end            (projects) e.g. "Jan 2024", "Apr 2024"; shown in place of year. No end -> "now"
+     soon, eta             (projects) a plain grey "Coming soon" tile; eta e.g. "late Feb 2027"
    w and h are the pixel size of the file; they stop the page jumping while media loads.
 
    NOTE (2026-11-24): the FIRST Robotics media was sorted by what is visible in the footage
@@ -36,6 +38,13 @@ window.SITE = {
 
 /* Newest first: the overview tiles, the chip rail and the pager all follow this order. */
 window.PROJECTS = [
+  {
+    slug: "rugg-deck",
+    title: "Rugg-deck",
+    soon: true,
+    eta: "late Feb 2027",
+    tags: [],
+  },
   {
     slug: "d-sentry",
     title: "D-Sentry",
@@ -87,6 +96,7 @@ window.PROJECTS = [
     slug: "unsw-water-pump",
     title: "UNSW Water Pump",
     year: null,
+    start: "Feb 2025", end: "May 2025",   // UNSW Term 1, 2025
     tags: ["UNSW"],
     cover: "assets/projects/unsw-water-pump/cover.jpg",
   },
@@ -94,6 +104,7 @@ window.PROJECTS = [
     slug: "drone-guide",
     title: "Make To the Skies",
     year: null,
+    start: "Jan 2024", end: "May 2024",   // senior capstone, Bay School semester 2
     tags: [],
     description: ["Full guide: https://droneguide.readthedocs.io/en/latest/index.html"],
     cover: "assets/projects/drone-guide/ai-3.jpg",
@@ -107,6 +118,7 @@ window.PROJECTS = [
     slug: "frc-2024",
     title: "FIRST Robotics 2024",
     year: "2024",
+    start: "Jan 2024", end: "Apr 2024",   // kickoff 6 Jan to end of Worlds (Houston) 20 Apr
     tags: ["Crescendo", "Team 8840"],
     video: {"src": "assets/projects/frc-2024/curated/montage.mp4", "poster": "assets/projects/frc-2024/curated/montage-poster.jpg", "w": 960, "h": 960},
     split: true,
@@ -125,6 +137,7 @@ window.PROJECTS = [
     slug: "frc-2023",
     title: "FIRST Robotics 2023",
     year: "2023",
+    start: "Jan 2023", end: "Apr 2023",   // kickoff 7 Jan to end of Silicon Valley Regional 8 Apr
     tags: ["Charged Up", "Team 8840"],
     featured: true,
     video: {"src": "assets/projects/frc-2023/curated/bay-robotics-hero.mp4", "poster": "assets/projects/frc-2023/curated/bay-robotics-hero-poster.jpg", "w": 1280, "h": 720},
@@ -146,6 +159,7 @@ window.PROJECTS = [
     slug: "frc-2022",
     title: "FIRST Robotics 2022",
     year: "2022",
+    start: "Jan 2022", end: "Apr 2022",   // kickoff 8 Jan to end of Worlds (Houston) 23 Apr
     tags: ["Rapid React", "Team 8840"],
     video: {"src": "assets/projects/frc-2022/curated/montage.mp4", "poster": "assets/projects/frc-2022/curated/montage-poster.jpg", "w": 720, "h": 720},
     cover: "assets/projects/frc-2022/curated/bento-cover.webp",

@@ -40,13 +40,16 @@
   /* ---------- pieces ---------- */
   const coverOf = (it) => it.cover || (it.video && it.video.poster) || (it.gallery || []).map((g) => g.poster || g.src).find(Boolean) || null;
   const ratio = (m) => (m && m.w && m.h ? m.w / m.h : 16 / 9);
-  const tagsH = (it) => [it.year, ...(it.tags || [])].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("");
+  // dates: "Est. completion …" for coming-soon work, else "start – end", else the year
+  const whenOf = (it) => it.eta ? `Est. completion ${it.eta}` : it.start ? `${it.start} – ${it.end || "now"}` : it.year;
+  const tagsH = (it) => [whenOf(it), ...(it.tags || [])].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("");
 
   function tileH(it, i) {
-    const cover = coverOf(it);
+    const cover = it.soon ? null : coverOf(it);
     const big = isProjects ? !!it.featured : i === 0;
-    return `<a class="tile${big ? " tile--wide" : ""}${cover ? " tile--media" : ` tile--${TONES[i % TONES.length]}`}" href="#${it.slug}" data-press data-i="${i}">
+    return `<a class="tile${big ? " tile--wide" : ""}${it.soon ? " tile--soon" : cover ? " tile--media" : ` tile--${TONES[i % TONES.length]}`}" href="#${it.slug}" data-press data-i="${i}">
       ${cover ? `<img src="${esc(cover)}" alt="" loading="${i < 4 ? "eager" : "lazy"}">` : ""}
+      ${it.soon ? `<span class="tile-soon">Coming soon</span>` : ""}
       ${it.logo ? `<img class="tile-logo" src="${esc(it.logo)}" alt="">` : ""}
       ${(it.tileVideo || it.video) && cover ? `<video muted loop playsinline preload="none" data-src="${esc(it.tileVideo || it.video.src)}" aria-hidden="true"></video>` : ""}
       <span class="tile-body"><span class="tile-meta">${tagsH(it)}</span><span class="tile-title">${esc(it.title)}</span></span>
