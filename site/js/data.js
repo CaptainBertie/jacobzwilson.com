@@ -24,7 +24,10 @@ window.SITE = {
   name: "Jacob Wilson",
   kicker: "Engineering · UTS, Sydney",
   email: "thejacobzwilson@gmail.com",
-  phone: "",                              // e.g. "+61 4xx xxx xxx"; used for the "Text me" link (number not shown); empty -> row hidden
+  // "Text me" row: the number comes from services/contact-api after a Cloudflare Turnstile
+  // check, so it is never in this file. Either value empty -> the row is hidden.
+  contactApi: "",          // e.g. "https://contact-api-production.up.railway.app"
+  turnstileSiteKey: "",    // public site key from Cloudflare Turnstile
   github: "https://github.com/CaptainBertie",
   linkedin: "https://www.linkedin.com/in/jacob-wilson-a0ab60235/",
   headshot: "assets/headshot.jpg",        // missing file -> neutral placeholder

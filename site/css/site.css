@@ -371,6 +371,8 @@ body[data-page="home"] { height: 100svh; overflow: hidden; }
 .row .go { width: 36px; height: 36px; background: var(--tint); color: var(--ink); transition: background-color 200ms var(--ease), color 200ms var(--ease); }
 @media (hover: hover) { .row:hover { padding-left: 8px; } .row:hover .go { background: var(--ink); color: var(--bg); } }
 .row.is-pressed { transform: scale(.985); }
+.ph-check:empty { display: none; }
+.ph-check { margin-top: 8px; }
 .copy { background: var(--tint); color: var(--ink); width: 36px; height: 36px; }
 .copy svg { width: 15px; height: 15px; }
 .copy.done { background: var(--clay); color: #fff; }

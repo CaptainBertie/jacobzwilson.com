@@ -1,9 +1,40 @@
 /* Contact: fill links from data.js, headshot fallback, copy-email button. */
 (() => {
   const S = window.SITE, { icon } = window.JW;
-  if (S.phone) {
-    document.getElementById("ph").href = "sms:" + S.phone.replace(/[^\d+]/g, "");
-    document.getElementById("ph-wrap").hidden = false;
+  // "Text me": Turnstile check -> contact-api returns the number -> open a new text message.
+  if (S.contactApi && S.turnstileSiteKey) {
+    const wrap = document.getElementById("ph-wrap"), a = document.getElementById("ph"), t = document.getElementById("ph-t");
+    const box = document.getElementById("ph-check");
+    wrap.hidden = false;
+    let busy = false;
+    const loadTs = () => window.turnstile ? Promise.resolve() : new Promise((ok, no) => {
+      const sc = Object.assign(document.createElement("script"),
+        { src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", async: true, onload: ok, onerror: no });
+      document.head.append(sc);
+    });
+    const fail = () => { busy = false; t.textContent = "Text me (try again)"; box.innerHTML = ""; };
+    a.addEventListener("click", async (e) => {
+      if (a.href.startsWith("sms:")) return;          // number already fetched: let the link work
+      e.preventDefault();
+      if (busy) return;
+      busy = true; t.textContent = "Checking…";
+      try { await loadTs(); } catch { return fail(); }
+      window.turnstile.render(box, {
+        sitekey: S.turnstileSiteKey, appearance: "interaction-only",
+        callback: async (token) => {
+          try {
+            const r = await fetch(S.contactApi.replace(/\/$/, "") + "/phone", {
+              method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
+            if (!r.ok) return fail();
+            const { phone } = await r.json();
+            a.href = "sms:" + String(phone).replace(/[^\d+]/g, "");
+            t.textContent = "Text me"; box.innerHTML = ""; busy = false;
+            location.href = a.href;
+          } catch { fail(); }
+        },
+        "error-callback": fail, "expired-callback": fail,
+      });
+    });
   }
   document.getElementById("gh").href = S.github;
   document.getElementById("li").href = S.linkedin;
