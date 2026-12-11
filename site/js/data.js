@@ -24,8 +24,9 @@ window.SITE = {
   name: "Jacob Wilson",
   kicker: "Engineering · UTS, Sydney",
   email: "thejacobzwilson@gmail.com",
-  github: "https://github.com/",          // TODO: your GitHub profile URL
-  linkedin: "https://www.linkedin.com/",  // TODO: your LinkedIn profile URL
+  phone: "",                              // e.g. "+61 4xx xxx xxx"; used for the "Text me" link (number not shown); empty -> row hidden
+  github: "https://github.com/CaptainBertie",
+  linkedin: "https://www.linkedin.com/in/jacob-wilson-a0ab60235/",
   headshot: "assets/headshot.jpg",        // missing file -> neutral placeholder
   // Public read-only feed for the Acacia live panel (Railway service `publicFeed` in the
   // acacia project). Empty -> the panel is left out and the page shows text only.

@@ -1,6 +1,10 @@
 /* Contact: fill links from data.js, headshot fallback, copy-email button. */
 (() => {
   const S = window.SITE, { icon } = window.JW;
+  if (S.phone) {
+    document.getElementById("ph").href = "sms:" + S.phone.replace(/[^\d+]/g, "");
+    document.getElementById("ph-wrap").hidden = false;
+  }
   document.getElementById("gh").href = S.github;
   document.getElementById("li").href = S.linkedin;
   document.getElementById("em").href = "mailto:" + S.email;
