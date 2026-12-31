@@ -30,9 +30,10 @@ window.SITE = {
   // Public read-only feed for the Acacia live panel (Railway service `publicFeed` in the
   // acacia project). Empty -> the panel is left out and the page shows text only.
   acaciaFeed: "https://publicfeed-production.up.railway.app/v1/acacia",
-  // Home-page reel behind the Projects tile: one 45 s square loop of the 17 shots Jacob picked.
+  // Home-page reel behind the Projects tile: one 32 s square loop, 18 real shots, graded and upscaled.
+  // `small` is the same loop at 960 px, for tiles that need no more than that.
   heroClips: [
-    {"src": "assets/hero/reel.mp4?v=11", "poster": "assets/hero/reel-poster.jpg", "w": 864, "h": 864},
+    {"src": "assets/hero/reel.mp4?v=12", "small": "assets/hero/reel-960.mp4?v=12", "poster": "assets/hero/reel-poster.jpg?v=12", "w": 1440, "h": 1440},
   ],
 };
 
