@@ -24,7 +24,8 @@
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
     if (c.poster) v.poster = c.poster;
-    v.src = c.src;
+    const px = Math.max(box.clientWidth, box.clientHeight) * (window.devicePixelRatio || 1);
+    v.src = c.small && (px <= 1000 || innerWidth <= 700) ? c.small : c.src; // phones get the lighter file
     box.appendChild(v); // in the page before play(): iOS will not load a detached video
     v.addEventListener("playing", () => {
       if (my !== gen) return drop(v);
