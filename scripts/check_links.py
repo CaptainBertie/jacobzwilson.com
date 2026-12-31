@@ -9,7 +9,7 @@ for f in SITE.rglob("*"):
         continue
     for m in REF.finditer(f.read_text(encoding="utf-8")):
         ref = next(g for g in m.groups() if g)
-        if re.match(r"^(https?:|mailto:|tel:|data:|//|javascript:)", ref) or "${" in ref or not ref.strip():
+        if re.match(r"^(https?:|mailto:|tel:|sms:|data:|//|javascript:)", ref) or "${" in ref or not ref.strip():
             continue
         base = SITE if f.suffix == ".js" or ref.startswith("/") else f.parent
         target = (base / ref.lstrip("/")).resolve()
